@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/cozybadgerde/peek/trunk/schema/inventory.schema.json
+# Peek YAML inventory: hosts you maintain by hand.
+#
+# This file is one data source. Point a yaml source at it in your config:
+#
+#   [[sources]]
+#   type = "yaml"
+#   name = "inventory"
+#   priority = 20
+#   path = "~/.config/peek/servers.yaml"
+#
+# The file is either a top-level list, or a document with a `servers:` key (as
+# below). A host's identity is taken from the first of: an explicit `id`, then
+# `host` (the hostname), then `ip`, then `url`. Peek connects to `ip` if set,
+# otherwise `host`. `hostname` and `ip_address` are accepted as aliases for
+# `host` and `ip`. Every other key becomes a displayed field. Optionally
+# translate keys to Peek fields with the source's `map`.
+#
+# The descriptive fields stage / owner / role / location / note are the static
+# vocabulary shared with peep, so a host description carries between the tools.
+
+servers:
+  - host: web01.example.com
+    ip: 10.0.0.4
+    user: deploy
+    stage: prod
+    owner: platform team
+    role: web
+    location: eu-central
+    note: reboots sundays 02:00
+
+  - host: db01.example.com
+    ip: 10.0.0.10
+    user: postgres
+    stage: prod
+    owner: dba@example.com
+    role: database
+    location: eu-central
+    note: do not restart during business hours
+
+  # No host or ip, just a url -> only the `web` preset applies, so Enter opens
+  # it in the browser instead of trying to ssh. Identity falls back to the url.
+  - url: https://grafana.example.com
+    role: monitoring

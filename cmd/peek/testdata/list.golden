@@ -1,0 +1,94 @@
+# 14 servers
+
+10.0.20.5  [inventory, ssh]
+  host         10.0.20.5  (ssh)
+  ip           10.0.20.5  (inventory)
+  user         redis  (ssh)
+  stage        prod  (inventory)
+  role         cache  (inventory)
+  (->) ssh    ssh redis@10.0.20.5
+
+app01.example.com  [inventory]
+  host         app01.example.com  (inventory)
+  ip           10.0.30.7  (inventory)
+  stage        staging  (inventory)
+  owner        app team  (inventory)
+  role         app  (inventory)
+  (->) ssh    ssh 10.0.30.7
+
+bastion  [ssh]
+  host         bastion  (ssh)
+  user         admin  (ssh)
+  (->) ssh    ssh admin@bastion
+
+db01.example.com  [inventory, ssh]
+  host         db01.example.com  (inventory)
+  ip           10.0.10.2  (inventory)
+  user         dbadmin  (inventory)
+               also: postgres (ssh)
+  stage        prod  (inventory)
+  role         database  (inventory)
+  (->) ssh    ssh dbadmin@10.0.10.2
+
+gateway.example.com  [inventory]
+  host         gateway.example.com  (inventory)
+               also: gw (inventory)
+  ip           10.0.40.1  (inventory)
+  user         netops  (inventory)
+  stage        prod  (inventory)
+  role         gateway  (inventory)
+  (->) ssh    ssh netops@10.0.40.1
+
+https://grafana.example.com  [inventory]
+  role         monitoring  (inventory)
+  url          https://grafana.example.com  (inventory)
+  (->) web    https://grafana.example.com
+
+jump1  [ssh]
+  host         jump1  (ssh)
+  user         ops  (ssh)
+  (->) ssh    ssh ops@jump1
+
+jump2  [ssh]
+  host         jump2  (ssh)
+  user         ops  (ssh)
+  (->) ssh    ssh ops@jump2
+
+jump3  [ssh]
+  host         jump3  (ssh)
+  user         ops  (ssh)
+  (->) ssh    ssh ops@jump3
+
+legacy01.example.com  [inventory]
+  host         legacy01.example.com  (inventory)
+  ip           10.0.50.1  (inventory)
+  role         legacy  (inventory)
+  (->) ssh    ssh 10.0.50.1
+
+mail.example.com  [ssh]
+  host         mail.example.com  (ssh)
+  user         root  (ssh)
+  (->) ssh    ssh root@mail.example.com
+
+web01.example.com  [inventory, ssh]
+  host         web01.example.com  (inventory)
+  ip           10.0.10.1  (inventory)
+  user         deploy  (ssh)
+  port         2222  (ssh)
+  stage        prod  (inventory)
+  owner        platform team  (inventory)
+  role         web  (inventory)
+  location     eu-central  (inventory)
+  (->) ssh    ssh deploy@10.0.10.1 -p 2222
+
+web02  [inventory]
+  host         web02  (inventory)
+  ip           10.0.10.3  (inventory)
+  stage        staging  (inventory)
+  role         web  (inventory)
+  (->) ssh    ssh 10.0.10.3
+
+web02.example.com  [ssh]
+  host         web02.example.com  (ssh)
+  user         deploy  (ssh)
+  (->) ssh    ssh deploy@web02.example.com

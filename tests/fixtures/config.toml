@@ -1,0 +1,24 @@
+# peek manual-review fixtures.
+#
+# Run from the repo root (source paths are relative to the current directory):
+#
+#   go run ./cmd/peek --config tests/fixtures/config.toml list   # plain dump
+#   go run ./cmd/peek --config tests/fixtures/config.toml         # the TUI
+#
+# ssh_config is priority 10 and servers.yaml is priority 20, so the yaml
+# inventory wins field conflicts and the ssh value shows on the "also:" line.
+
+connection_order = ["ssh", "web"]
+theme = "catppuccin-mocha"
+
+[[sources]]
+type = "ssh_config"
+name = "ssh"
+priority = 10
+path = "tests/fixtures/ssh_config"
+
+[[sources]]
+type = "yaml"
+name = "inventory"
+priority = 20
+path = "tests/fixtures/servers.yaml"

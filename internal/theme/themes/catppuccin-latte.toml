@@ -1,0 +1,17 @@
+# Catppuccin Latte (light). https://catppuccin.com
+
+title                 = "#8839ef"  # mauve
+count                 = "#9ca0b0"  # overlay0
+status                = "#40a02b"  # green
+error                 = "#d20f39"  # red
+help                  = "#9ca0b0"  # overlay0
+border                = "#8839ef"  # mauve
+list_item             = "#4c4f69"  # text
+list_item_selected_fg = "#eff1f5"  # base
+list_item_selected_bg = "#8839ef"  # mauve
+info_title            = "#8839ef"  # mauve
+info_sources          = "#9ca0b0"  # overlay0
+info_key              = "#1e66f5"  # blue
+info_value            = "#4c4f69"  # text
+info_conflict         = "#9ca0b0"  # overlay0
+connect_command       = "#6c6f85"  # subtext0

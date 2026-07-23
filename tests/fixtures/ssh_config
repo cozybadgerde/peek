@@ -1,0 +1,46 @@
+# peek manual-review fixtures — SSH client config (priority 10).
+# Identity/display come from HostName; the Host alias is discarded unless there
+# is no HostName, in which case the alias is the fallback.
+
+# (A) Merges with the yaml web01.example.com entry by shared HostName.
+#     ssh supplies user + port; yaml supplies ip/role/etc. Connect via the ip.
+Host web01
+  HostName web01.example.com
+  User deploy
+  Port 2222
+
+# (B) Three nicknames, one HostName -> collapse to one server, which then also
+#     merges with the yaml db01.example.com entry. user conflicts: ssh "postgres"
+#     (prio 10) loses to yaml "dbadmin" (prio 20) and shows on the "also:" line.
+Host db db01 database
+  HostName db01.example.com
+  User postgres
+
+# (C) HostName is an IP -> identity is that IP, merging with the yaml entry that
+#     carries `ip: 10.0.20.5`.
+Host cache
+  HostName 10.0.20.5
+  User redis
+
+# (D) Fqdn here vs a short-name in yaml -> these DO NOT merge (two servers). The
+#     exact-match limitation; only an explicit id could bridge it.
+Host web02
+  HostName web02.example.com
+  User deploy
+
+# (E) ssh-only host, no yaml counterpart.
+Host mail
+  HostName mail.example.com
+  User root
+
+# (F) Alias-only, no HostName -> identity is the alias; connects with `ssh bastion`.
+Host bastion
+  User admin
+
+# (G) Several alias-only names, no HostName -> three separate servers.
+Host jump1 jump2 jump3
+  User ops
+
+# Wildcard patterns configure a group, not a host -> skipped entirely.
+Host *.example.com
+  User fallback

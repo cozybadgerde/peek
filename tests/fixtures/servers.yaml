@@ -1,0 +1,60 @@
+# peek manual-review fixtures — hand-maintained YAML inventory (priority 20).
+# Identity precedence: id > host > ip > url. Connection target: ip else host.
+
+servers:
+  # (A) Merges with ssh `web01` by the shared host web01.example.com. ssh adds
+  #     user=deploy + port=2222; this adds ip and descriptors. Connect via ip.
+  - host: web01.example.com
+    ip: 10.0.10.1
+    role: web
+    stage: prod
+    owner: platform team
+    location: eu-central
+
+  # (B) Merges with ssh `db/db01/database`. user conflicts -> this wins (prio 20),
+  #     ssh's "postgres" becomes an "also:" line.
+  - host: db01.example.com
+    ip: 10.0.10.2
+    user: dbadmin
+    role: database
+    stage: prod
+
+  # (C) Merges with ssh `cache` by the shared ip 10.0.20.5 (identity is the ip).
+  - ip: 10.0.20.5
+    role: cache
+    stage: prod
+
+  # (D) Short-name -> does NOT merge with ssh's web02.example.com. Two servers.
+  - host: web02
+    ip: 10.0.10.3
+    role: web
+    stage: staging
+
+  # (F) Aliases: hostname/ip_address normalize to the canonical host/ip.
+  - hostname: app01.example.com
+    ip_address: 10.0.30.7
+    role: app
+    stage: staging
+    owner: app team
+
+  # url-only -> only the browser `web` preset applies (no ssh). Identity is the url.
+  - url: https://grafana.example.com
+    role: monitoring
+
+  # (E) Explicit id bridges two records that resolve to different hosts into one
+  #     server (yaml-only; ssh records cannot carry an id). The fqdn wins as the
+  #     label (declared first); "gw" lands on the "also:" line. Connect via ip.
+  - id: gw-prod
+    host: gateway.example.com
+    ip: 10.0.40.1
+    role: gateway
+    stage: prod
+  - id: gw-prod
+    host: gw
+    user: netops
+
+  # A stray `name:` is not a peek field -> it is dropped, not rendered.
+  - name: ignore-me
+    host: legacy01.example.com
+    ip: 10.0.50.1
+    role: legacy

@@ -1,0 +1,12 @@
+# build output
+/bin/
+/dist/
+/build/
+
+# local config / inventories (don't commit secrets or machine lists)
+/config.yaml
+/servers.yaml
+
+# editor / OS
+.DS_Store
+*.swp

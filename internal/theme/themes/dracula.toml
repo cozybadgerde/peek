@@ -1,0 +1,17 @@
+# Dracula. https://draculatheme.com
+
+title                 = "#bd93f9"  # purple
+count                 = "#6272a4"  # comment
+status                = "#50fa7b"  # green
+error                 = "#ff5555"  # red
+help                  = "#6272a4"  # comment
+border                = "#bd93f9"  # purple
+list_item             = "#f8f8f2"  # foreground
+list_item_selected_fg = "#282a36"  # background
+list_item_selected_bg = "#bd93f9"  # purple
+info_title            = "#bd93f9"  # purple
+info_sources          = "#6272a4"  # comment
+info_key              = "#8be9fd"  # cyan
+info_value            = "#f8f8f2"  # foreground
+info_conflict         = "#6272a4"  # comment
+connect_command       = "#f8f8f2"  # foreground

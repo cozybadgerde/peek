@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cozybadgerde/peek/trunk/schema/inventory.schema.json",
+  "title": "peek inventory",
+  "description": "A peek YAML inventory of hand-maintained hosts. Either a top-level list of host entries, or a document with a `servers` key holding that list.",
+  "oneOf": [
+    {
+      "type": "array",
+      "items": { "$ref": "#/$defs/server" }
+    },
+    {
+      "type": "object",
+      "required": ["servers"],
+      "properties": {
+        "servers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/server" }
+        }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "server": {
+      "type": "object",
+      "description": "One host. Identity is the first of id, host, ip, url (it prefers the name, never the address). The connection target is ip if set, else host. Any key not listed here is kept as a displayed field.",
+      "properties": {
+        "id": {
+          "description": "Explicit identity override; merges records that resolve to different hosts into one server.",
+          "type": "string"
+        },
+        "host": {
+          "description": "Hostname, fqdn or short. Drives identity and is the connection fallback when ip is unset.",
+          "type": "string"
+        },
+        "hostname": {
+          "description": "Alias for host (folds to host; the canonical key wins on collision).",
+          "type": "string"
+        },
+        "ip": {
+          "description": "IP address. The preferred connection target.",
+          "type": "string"
+        },
+        "ip_address": {
+          "description": "Alias for ip (folds to ip; the canonical key wins on collision).",
+          "type": "string"
+        },
+        "url": {
+          "description": "URL for the browser preset; also the identity fallback for non-ssh hosts.",
+          "type": "string"
+        },
+        "user": { "description": "SSH login user.", "type": "string" },
+        "port": { "description": "SSH port.", "type": ["integer", "string"] },
+        "stage": { "description": "Lifecycle stage, e.g. prod or staging (shared with peep).", "type": "string" },
+        "owner": { "description": "Owning person or team (shared with peep).", "type": "string" },
+        "role": { "description": "Role the host plays, e.g. web or database (shared with peep).", "type": "string" },
+        "location": { "description": "Physical or logical location (shared with peep).", "type": "string" },
+        "note": { "description": "Free-form note (shared with peep).", "type": "string" },
+        "os": { "description": "Operating system.", "type": "string" },
+        "tags": {
+          "description": "Labels; a list is joined for display.",
+          "type": ["array", "string"],
+          "items": { "type": "string" }
+        },
+        "name": {
+          "description": "Not a peek field. peek has no name field; identity and the display label derive from host/ip/url, so a `name` is dropped, not rendered.",
+          "deprecated": true
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

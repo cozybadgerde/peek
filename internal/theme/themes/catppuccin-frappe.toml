@@ -1,0 +1,17 @@
+# Catppuccin Frappé. https://catppuccin.com
+
+title                 = "#ca9ee6"  # mauve
+count                 = "#737994"  # overlay0
+status                = "#a6d189"  # green
+error                 = "#e78284"  # red
+help                  = "#737994"  # overlay0
+border                = "#ca9ee6"  # mauve
+list_item             = "#c6d0f5"  # text
+list_item_selected_fg = "#303446"  # base
+list_item_selected_bg = "#ca9ee6"  # mauve
+info_title            = "#ca9ee6"  # mauve
+info_sources          = "#737994"  # overlay0
+info_key              = "#8caaee"  # blue
+info_value            = "#c6d0f5"  # text
+info_conflict         = "#737994"  # overlay0
+connect_command       = "#a5adce"  # subtext0

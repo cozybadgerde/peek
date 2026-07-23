@@ -1,0 +1,85 @@
+#:schema https://raw.githubusercontent.com/cozybadgerde/peek/trunk/schema/config.schema.json
+# Peek configuration.
+#
+# This is Peek's own config file. It declares the data sources Peek reads to
+# build the server inventory, the connection command presets, and the order
+# presets are tried for the default (Enter) action.
+#
+# Paths may use ~ for your home directory and ${ENV} references.
+
+# --- Connection order & theme ------------------------------------------------
+# Top-level keys must appear before any [table] header below (a TOML rule).
+#
+# connection_order: ordered preset names; the first one applicable to a host
+#          fires on Enter. Others are reachable via the `c` menu.
+# theme:   TUI color theme, one of catppuccin-latte, catppuccin-frappe,
+#          catppuccin-macchiato, catppuccin-mocha, dracula (`peek theme list`).
+#          Honors $NO_COLOR and non-interactive output automatically (there is
+#          no separate "none" theme, color degrades on its own).
+#
+#          To follow the terminal background, set theme = "adaptive" and name the
+#          two themes to switch between. Detection runs only in adaptive mode,
+#          only on a color-capable terminal, and falls back to the dark theme
+#          when the terminal does not report its background (e.g. tmux,
+#          macOS Terminal.app):
+#            theme       = "adaptive"
+#            theme_dark  = "catppuccin-mocha"
+#            theme_light = "catppuccin-latte"
+connection_order = ["ssh", "web"]
+theme = "catppuccin-mocha"
+
+# --- Sources -----------------------------------------------------------------
+# Each [[sources]] block is one place Peek discovers hosts. When the same host
+# appears in several sources, the higher priority wins a field conflict and the
+# losing value is kept for provenance.
+
+# Read hosts from your OpenSSH client config. This is the file OpenSSH itself
+# uses (~/.ssh/config); Peek parses its Host blocks. Enabled by default so Peek
+# is useful with no setup.
+[[sources]]
+type = "ssh_config"
+name = "ssh_config"
+priority = 10
+path = "~/.ssh/config"
+
+# A YAML inventory you maintain by hand. Uncomment to enable. The optional
+# [sources.map] translates the file's keys into Peek fields; the special target
+# "id" sets an explicit identity. Without a map, the file's native keys are
+# used as-is (host/ip, with hostname/ip_address accepted as aliases).
+# [[sources]]
+# type = "yaml"
+# name = "servers"
+# priority = 20
+# path = "~/.config/peek/servers.yaml"
+# [sources.map]
+# host = "fqdn"
+# ip = "address"
+
+# --- Connections -------------------------------------------------------------
+# Command presets. `command` is a Go text/template rendered with the selected
+# host's fields. Available vars: {{.host}} (hostname), {{.ip}}, {{.address}}
+# (the connection target: ip if set, else host), {{.user}}, {{.url}}, {{.name}}
+# (display label), plus any other inventory fields. `when` names a field that
+# must be present for the preset to apply; omit it for "always applicable".
+# `browser = true` opens the rendered command (a URL) with your OS default
+# opener instead of running it in the terminal.
+
+[connections.ssh]
+command = "ssh {{if .user}}{{.user}}@{{end}}{{.address}}{{if .port}} -p {{.port}}{{end}}"
+when = "address"
+
+[connections.web]
+command = "{{.url}}"
+when = "url"
+browser = true
+
+# Extra preset examples. Uncomment to add them to the `c` menu. mosh is a
+# drop-in ssh alternative; a browser preset (browser = true) opens a URL such
+# as a Grafana dashboard with your OS default opener.
+# [connections.mosh]
+# command = "mosh {{if .user}}{{.user}}@{{end}}{{.address}}"
+# when = "address"
+# [connections.grafana]
+# command = "https://grafana.example.com/d/host/{{.name}}"
+# when = "name"
+# browser = true

@@ -1,0 +1,18 @@
+# Catppuccin Mocha — peek's default theme. https://catppuccin.com
+# Each key is a peek UI element; the comment names the Catppuccin color.
+
+title                 = "#cba6f7"  # mauve
+count                 = "#6c7086"  # overlay0
+status                = "#a6e3a1"  # green
+error                 = "#f38ba8"  # red
+help                  = "#6c7086"  # overlay0
+border                = "#cba6f7"  # mauve
+list_item             = "#cdd6f4"  # text
+list_item_selected_fg = "#1e1e2e"  # base
+list_item_selected_bg = "#cba6f7"  # mauve
+info_title            = "#cba6f7"  # mauve
+info_sources          = "#6c7086"  # overlay0
+info_key              = "#89b4fa"  # blue
+info_value            = "#cdd6f4"  # text
+info_conflict         = "#6c7086"  # overlay0
+connect_command       = "#a6adc8"  # subtext0

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/cozybadgerde/peek/trunk/schema/config.schema.json",
+  "title": "peek configuration",
+  "description": "Schema for a peek config file (config.toml): the data sources, the connection command presets, and the connection order. A drift test (internal/config) keeps the theme enums in sync with the embedded themes.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "theme": {
+      "description": "TUI color theme, or \"adaptive\" to pick theme_dark/theme_light from the terminal background. Empty resolves to the default (catppuccin-mocha).",
+      "type": "string",
+      "enum": [
+        "catppuccin-frappe",
+        "catppuccin-latte",
+        "catppuccin-macchiato",
+        "catppuccin-mocha",
+        "dracula",
+        "adaptive"
+      ]
+    },
+    "theme_dark": {
+      "description": "Theme used on a dark terminal background when theme = \"adaptive\".",
+      "$ref": "#/$defs/concreteTheme"
+    },
+    "theme_light": {
+      "description": "Theme used on a light terminal background when theme = \"adaptive\".",
+      "$ref": "#/$defs/concreteTheme"
+    },
+    "connection_order": {
+      "description": "Ordered connection-preset names; the first one applicable to a host fires on Enter. The rest are reachable from the connect menu.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sources": {
+      "description": "Places peek discovers hosts. Higher priority wins a field conflict; the losing value is kept for provenance.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "connections": {
+      "description": "Command presets keyed by name (e.g. [connections.ssh]).",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/connection" }
+    }
+  },
+  "$defs": {
+    "concreteTheme": {
+      "type": "string",
+      "enum": [
+        "catppuccin-frappe",
+        "catppuccin-latte",
+        "catppuccin-macchiato",
+        "catppuccin-mocha",
+        "dracula"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "path"],
+      "properties": {
+        "type": {
+          "description": "Source kind. Determines which other fields apply.",
+          "type": "string",
+          "enum": ["ssh_config", "yaml"]
+        },
+        "name": {
+          "description": "Display name shown in provenance. Defaults to the type.",
+          "type": "string"
+        },
+        "priority": {
+          "description": "Higher wins field conflicts when sources describe the same host.",
+          "type": "integer"
+        },
+        "path": {
+          "description": "File path. May use ~ and ${ENV} references.",
+          "type": "string"
+        },
+        "map": {
+          "description": "Translate source keys into peek fields: target field -> source key. The special target \"id\" sets an explicit identity; otherwise identity derives from host/ip/url. Aliases hostname/ip_address fold to host/ip. Applies to yaml.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command"],
+      "properties": {
+        "command": {
+          "description": "Go text/template rendered with the selected host's fields, e.g. {{.host}}, {{.user}}, {{.url}}.",
+          "type": "string"
+        },
+        "when": {
+          "description": "Field that must be present for this preset to apply. Omit for \"always applicable\".",
+          "type": "string"
+        },
+        "browser": {
+          "description": "Open the rendered command (a URL) with the OS default opener instead of running it in the terminal.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

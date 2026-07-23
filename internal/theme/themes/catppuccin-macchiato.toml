@@ -1,0 +1,17 @@
+# Catppuccin Macchiato. https://catppuccin.com
+
+title                 = "#c6a0f6"  # mauve
+count                 = "#6e738d"  # overlay0
+status                = "#a6da95"  # green
+error                 = "#ed8796"  # red
+help                  = "#6e738d"  # overlay0
+border                = "#c6a0f6"  # mauve
+list_item             = "#cad3f5"  # text
+list_item_selected_fg = "#24273a"  # base
+list_item_selected_bg = "#c6a0f6"  # mauve
+info_title            = "#c6a0f6"  # mauve
+info_sources          = "#6e738d"  # overlay0
+info_key              = "#8aadf4"  # blue
+info_value            = "#cad3f5"  # text
+info_conflict         = "#6e738d"  # overlay0
+connect_command       = "#a5adcb"  # subtext0
