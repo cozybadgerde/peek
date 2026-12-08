@@ -1,10 +1,8 @@
-# CLAUDE.md — peek
+# Working on peek
 
-Project notes for AI-assisted work on peek. This file is **peek-specific
-only**. Role, communication, the change workflow, testing categories
-(`unit`/`integration`/`e2e`), the commit-message format, and the architecture
-pushback rules all live in the global `~/.claude/CLAUDE.md` and are not repeated
-here. The repo's `.gitmessage` is the commit template.
+Project-specific guidance for AI-assisted work on peek. See the
+[developer guide](docs/DEVELOPER.md) for setup, testing, and the project
+workflow. The repo's `.gitmessage` is the commit template.
 
 ## Issue tracking
 
