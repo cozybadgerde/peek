@@ -13,26 +13,21 @@ and our
 
 ## Prerequisites
 
-- [Go](https://go.dev) 1.26 or newer
-- [Task](https://taskfile.dev) for the build and check targets
-
-The remaining tools (golangci-lint, gosec, govulncheck, gomarklint, and
-shellcheck) are installed at pinned versions by `task tools`, the same set and
-versions CI uses, so local and CI never drift. The versions live in the Taskfile
-`vars`. Go installs the tool binaries into `$(go env GOPATH)/bin`; make sure that
-directory is on your `PATH`.
-
-[GoReleaser](https://goreleaser.com) is optional, for local release snapshots
-(`task snapshot`).
+- [Git](https://git-scm.com/)
+- [mise](https://mise.jdx.dev/getting-started.html), which installs the pinned
+  Go version and development tools listed in `mise.toml`
 
 ## Getting the code
 
 ```sh
 git clone https://github.com/cozybadgerde/peek.git
 cd peek
-task tools   # install the pinned dev tools (linters, scanners)
-task check   # run the full gate to confirm a clean checkout
+mise install
+mise run check
 ```
+
+If mise asks you to trust `mise.toml`, review it first. Installing tools requires
+network access. Go commands download module dependencies as needed.
 
 ## Project layout
 
@@ -138,40 +133,38 @@ Two hand-maintained JSON Schemas (both draft 2020-12) document the file formats:
 They are an editor and audit artifact, not a runtime check; Peek validates
 config natively in Go (`config.Validate`), and the schemas drive editor
 completion via the `#:schema` / `# yaml-language-server` directives the bundled
-files carry. Validate the bundled files against them with `task audit:schema`
+files carry. Validate the bundled files against them with `mise run audit:schema`
 (config via taplo, inventory via yajsv). When you change a theme, source type, or
 field, update the matching schema; the drift test keeps the theme enums honest,
 but the rest is on you.
 
 ## Useful commands
 
-The Taskfile is the single source of truth: CI installs Task and the pinned
-tools and runs `task <target>`, so local and CI never drift. Don't run raw
-`go test ./...` / `golangci-lint` in CI; call the task.
+The `mise.toml` file defines the tools and tasks used locally and in CI. Use
+`mise tasks ls` to list them. Checks do not edit files.
 
 ```sh
-task                  # list available tasks
-task tools            # install the pinned dev tools (matches CI)
-task build            # build the peek binary -> bin/peek
-task run -- list      # run peek with args (e.g. `task run -- list`)
-task fmt              # format Go source (writes)
-task lint             # all linters: lint:go, lint:md, lint:sh
-task sec              # gosec security scan
-task vuln             # govulncheck (also runs weekly in CI)
-task test             # unit + integration tests (-short skips integration)
-task test:race        # tests under the race detector
-task test:cover       # unit tests with a coverage summary
-task check            # the full gate: fmt:check + vet + lint + sec + test + test:race
-task audit:schema     # validate bundled config + inventory against their schemas
-task snapshot         # local GoReleaser build (no publish)
+mise run check             # formatting, vet, lint, and tests
+mise run test:race         # tests under the race detector
+mise run build             # build the executable in bin/peek
+mise run check:goreleaser  # validate the release configuration
+mise run fmt               # format Go source
+mise run audit:schema      # validate bundled config and inventory
+mise run vuln              # govulncheck, also run weekly in CI
+go run ./cmd/peek list     # run peek from source
 ```
+
+The Go linter includes gosec. CI also runs race tests, a build, and the
+GoReleaser configuration check. The schema audit is a separate local check.
 
 ### Tests
 
 Tests follow three categories: `unit` (one function, no I/O), `integration`
 (crosses a real boundary: filesystem, another module), and `e2e` (a full flow
 through the running system). Integration tests are gated behind `testing.Short()`,
-so `go test -short ./...` runs only the unit suite while `task test` runs both.
+so `go test -short ./...` runs only the unit suite while `mise run test` runs
+both. The mise test tasks disable cached results, shuffle test order, and set a
+120-second timeout per package. A failing shuffled run prints its seed.
 The widest integration check of the pipeline is
 `cmd/peek/list_integration_test.go`: it runs `peek list` over the
 shared fixtures in `tests/fixtures/` and compares the rendered output to
@@ -211,7 +204,7 @@ Releases are cut by GoReleaser on a version tag, via
 `.github/workflows/release.yml`. To publish `vX.Y.Z`:
 
 ```sh
-task snapshot              # optional: local dry-run, builds dist/ without publishing
+mise exec -- goreleaser release --snapshot --clean  # optional local dry-run
 git tag v1.0.0             # v-prefixed semver, required by the Go module system
 git push origin v1.0.0     # the tag push triggers the release workflow
 ```

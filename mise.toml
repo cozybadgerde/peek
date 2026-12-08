@@ -1,0 +1,78 @@
+[tools]
+go = "1.27.4"
+golangci-lint = "2.15.0"
+goreleaser = "2.20.1"
+"github:shinagawa-web/gomarklint" = "3.3.2"
+shellcheck = "0.11.0"
+taplo = "0.10.0"
+"go:github.com/neilpa/yajsv" = "1.4.1"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.3.0"
+
+[tasks.check]
+description = "Check formatting, lint, and tests without editing files"
+depends = [
+  "check:go-format",
+  "check:go-lint",
+  "check:go-vet",
+  "check:markdown",
+  "check:shell",
+  "test",
+]
+
+[tasks."check:go-format"]
+description = "Check Go formatting without editing files"
+run = """
+unformatted=$(gofmt -l .)
+if [ -n "$unformatted" ]; then
+  printf 'Run mise run fmt to format:\\n%s\\n' "$unformatted"
+  exit 1
+fi
+"""
+
+[tasks."check:go-lint"]
+description = "Lint Go code"
+run = "golangci-lint run ./..."
+
+[tasks."check:go-vet"]
+description = "Run Go vet"
+run = "go vet ./..."
+
+[tasks."check:markdown"]
+description = "Lint Markdown"
+run = "gomarklint *.md docs/"
+
+[tasks."check:shell"]
+description = "Lint shell scripts"
+run = "shellcheck scripts/*.sh"
+
+[tasks."check:goreleaser"]
+description = "Validate the GoReleaser configuration"
+run = "goreleaser check"
+
+[tasks.fmt]
+description = "Format Go files"
+run = "gofmt -w ."
+
+[tasks.test]
+description = "Run unit and integration tests"
+run = "go test -count=1 -shuffle=on -timeout 120s ./..."
+
+[tasks."test:race"]
+description = "Run tests with the race detector"
+run = "go test -count=1 -shuffle=on -timeout 120s -race ./..."
+
+[tasks.build]
+description = "Build the local executable in bin/"
+run = "go build -o bin/peek ./cmd/peek"
+
+[tasks."audit:schema"]
+description = "Validate bundled configs and inventories against their schemas"
+run = """
+set -e
+taplo lint --schema "file://$PWD/schema/config.schema.json" internal/config/builtin/*.toml
+yajsv -s schema/inventory.schema.json internal/source/builtin/servers.yaml tests/fixtures/servers.yaml
+"""
+
+[tasks.vuln]
+description = "Check dependencies for known vulnerabilities"
+run = "govulncheck ./..."

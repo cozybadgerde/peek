@@ -1,5 +1,5 @@
 # https://goreleaser.com — release config for peek.
-# Validate with `goreleaser check`; build locally with `task snapshot`.
+# Validate with `mise run check:goreleaser`.
 version: 2
 
 project_name: peek

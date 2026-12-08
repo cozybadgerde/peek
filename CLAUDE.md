@@ -144,11 +144,11 @@ config ──▶ source.Build ──▶ []Provider ──▶ source.Collect ─�
   and `schema/inventory.schema.json` (YAML inventory) are hand-maintained, both
   draft 2020-12. A drift test (`internal/config/schema_integration_test.go`)
   fails if the theme enums diverge from the embedded themes. Validate with
-  `task audit:schema` (config via taplo, inventory via yajsv); the bundled files
+  `mise run audit:schema` (config via taplo, inventory via yajsv); the bundled files
   carry the editor directive (`#:schema` / `# yaml-language-server`).
 - **Static field vocabulary** (`stage`, `owner`, `role`, `location`, `note`) is
   shared with the sibling tool **peep** so host descriptions carry between them;
-  see `inventory.preferredOrder`. Keep CI/Taskfile/templates aligned with peep.
+  see `inventory.preferredOrder`. Keep the field vocabulary aligned with peep.
 - **Field aliases match peep:** the canonical connection fields are `host`
   (hostname) and `ip`; `hostname`/`ip_address` are accepted as aliases and fold
   to them in `source.canonicalField` (canonical wins on collision). There is no
@@ -158,18 +158,18 @@ config ──▶ source.Build ──▶ []Provider ──▶ source.Collect ─�
 
 ## Build / test / lint
 
-The **Taskfile is the single source of truth** — CI installs Task plus the
-pinned tools and runs `task <target>`, so local and CI never drift. Don't run
-raw `go test ./...` / `golangci-lint` in CI; call the task.
+`mise.toml` defines the pinned tools and the tasks used locally and in CI.
 
-| Command              | What it does                                          |
-|----------------------|-------------------------------------------------------|
-| `task check`         | Full gate: fmt:check, vet, lint, sec, test, test:race |
-| `task test`          | Unit + integration tests (`-short` skips integration) |
-| `task lint`          | golangci-lint + gomarklint + shellcheck               |
-| `task tools`         | Install all pinned dev tools (matches CI)             |
-| `task audit:schema`  | Validate bundled config + inventory against their schemas |
-| `task run -- <args>` | Run peek with args (e.g. `task run -- list`)          |
+| Command | What it does |
+|---------|--------------|
+| `mise install` | Install the pinned tools |
+| `mise run check` | Check formatting, vet, lint, and tests |
+| `mise run test` | Run unit and integration tests with shuffle and a timeout |
+| `mise run test:race` | Run tests with the race detector |
+| `mise run build` | Build the executable in `bin/peek` |
+| `mise run check:goreleaser` | Validate the release configuration |
+| `mise run audit:schema` | Validate bundled configs and inventories |
+| `mise run vuln` | Run the scheduled dependency vulnerability check locally |
 
 CI lives in `.github/workflows/` (`ci`, `release`, `security`). Default branch
 is `trunk`; releases fire on `v*` tags via goreleaser.
