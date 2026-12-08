@@ -3,7 +3,7 @@ package ui
 import (
 	"context"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/cozybadgerde/peek/internal/connect"
 	"github.com/cozybadgerde/peek/internal/inventory"

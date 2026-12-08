@@ -10,10 +10,10 @@
 package ui
 
 import (
-	"github.com/charmbracelet/bubbles/spinner"
-	"github.com/charmbracelet/bubbles/textinput"
-	"github.com/charmbracelet/bubbles/viewport"
-	tea "github.com/charmbracelet/bubbletea"
+	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/textinput"
+	"charm.land/bubbles/v2/viewport"
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/cozybadgerde/peek/internal/config"
 	"github.com/cozybadgerde/peek/internal/connect"
@@ -88,7 +88,7 @@ func New(cfg *config.Config, ps []source.Provider, thm *theme.Theme) Model {
 		inv:       inventory.New(),
 		filter:    ti,
 		spin:      sp,
-		detail:    viewport.New(0, 0),
+		detail:    viewport.New(),
 		loading:   loading,
 		styles:    sts,
 	}

@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 	"github.com/urfave/cli/v3"
 
 	"github.com/cozybadgerde/peek/internal/theme"

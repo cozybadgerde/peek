@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 
 	"github.com/cozybadgerde/peek/internal/theme"
 )
@@ -31,7 +31,7 @@ type styles struct {
 }
 
 func newStyles(t *theme.Theme) styles {
-	c := func(hex string) lipgloss.Color { return lipgloss.Color(hex) }
+	c := lipgloss.Color
 	return styles{
 		title:  lipgloss.NewStyle().Foreground(c(t.Title)).Bold(true),
 		count:  lipgloss.NewStyle().Foreground(c(t.Count)),

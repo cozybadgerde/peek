@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 	"github.com/mattn/go-runewidth"
+
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/cozybadgerde/peek/internal/connect"
 	"github.com/cozybadgerde/peek/internal/inventory"
@@ -20,15 +22,19 @@ const (
 )
 
 // View renders the two-pane layout with the header and footer.
-func (m Model) View() string {
+func (m Model) View() tea.View {
+	var content string
 	if !m.ready {
-		return "starting Peek…"
+		content = "starting Peek…"
+	} else if m.width < minTwoPaneWidth || m.height < minTwoPaneHeight {
+		content = m.tooSmallView()
+	} else {
+		body := lipgloss.JoinHorizontal(lipgloss.Top, m.listView(), m.detailView())
+		content = lipgloss.JoinVertical(lipgloss.Left, m.headerView(), body, m.footerView())
 	}
-	if m.width < minTwoPaneWidth || m.height < minTwoPaneHeight {
-		return m.tooSmallView()
-	}
-	body := lipgloss.JoinHorizontal(lipgloss.Top, m.listView(), m.detailView())
-	return lipgloss.JoinVertical(lipgloss.Left, m.headerView(), body, m.footerView())
+	view := tea.NewView(content)
+	view.AltScreen = true
+	return view
 }
 
 // tooSmallView renders a centered notice clamped to the real terminal size, so

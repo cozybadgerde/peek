@@ -106,8 +106,8 @@ func (m *Model) layout() {
 	m.listWidth = listW
 	m.detailWidth = detailW
 	m.bodyHeight = bodyH
-	m.detail.Width = detailW - 2
-	m.detail.Height = bodyH - 2
+	m.detail.SetWidth(detailW - 2)
+	m.detail.SetHeight(bodyH - 2)
 	m.syncDetail()
 }
 

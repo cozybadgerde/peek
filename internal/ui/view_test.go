@@ -4,7 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/mattn/go-runewidth"
 
 	"github.com/cozybadgerde/peek/internal/config"
@@ -26,7 +27,7 @@ func TestDetailShowsMergeAndProvenance(t *testing.T) {
 		{Fields: map[string]string{"host": "web01.example.com", "ip": "10.0.0.4", "rack": "B12"}},
 	}})
 
-	view := m.View()
+	view := viewText(m)
 	for _, want := range []string{"web01.example.com", "10.0.0.4", "deploy", "rack", "B12", "10.0.0.9"} {
 		if !strings.Contains(view, want) {
 			t.Errorf("view missing %q\n---\n%s", want, view)
@@ -47,7 +48,7 @@ func TestConnectionPresetsByField(t *testing.T) {
 	m = feed(m, providerResultMsg{name: "yaml", priority: 10, records: []inventory.Record{
 		{Fields: map[string]string{"url": "https://grafana.example"}},
 	}})
-	view := m.View()
+	view := viewText(m)
 	if !strings.Contains(view, "web") {
 		t.Errorf("url-only server should offer the web preset\n%s", view)
 	}
@@ -67,7 +68,7 @@ func TestDetailAlignsValueColumn(t *testing.T) {
 	}}, "src", 1)
 	s := inv.Servers()[0]
 
-	out := sized().renderDetail(s)
+	out := ansi.Strip(sized().renderDetail(s))
 
 	idCol, urlCol := -1, -1
 	for _, line := range strings.Split(out, "\n") {
@@ -95,7 +96,7 @@ func TestMenuTitleStaysOnOpenedHost(t *testing.T) {
 		{Fields: map[string]string{"host": "m-host", "url": "https://m"}},
 	}})
 
-	m = feed(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("c")})
+	m = feed(m, keyPress('c', "c"))
 	if m.mode != modeMenu {
 		t.Fatal("c should open the connect menu")
 	}
@@ -123,7 +124,7 @@ func TestEmptyInventoryRenders(t *testing.T) {
 	if m.selected() != nil {
 		t.Error("selected() should be nil on an empty inventory")
 	}
-	out := m.View()
+	out := viewText(m)
 	if !strings.Contains(out, "0/0") {
 		t.Errorf("header should show a 0/0 count\n--- got ---\n%s", out)
 	}
@@ -132,15 +133,15 @@ func TestEmptyInventoryRenders(t *testing.T) {
 	}
 
 	// Navigation and connect keys on an empty list must not panic.
-	for _, k := range []tea.KeyMsg{
-		{Type: tea.KeyDown}, {Type: tea.KeyUp},
-		{Type: tea.KeyRunes, Runes: []rune("G")},
-		{Type: tea.KeyRunes, Runes: []rune("g")},
-		{Type: tea.KeyEnter},
-		{Type: tea.KeyRunes, Runes: []rune("c")},
+	for _, k := range []tea.KeyPressMsg{
+		{Code: tea.KeyDown}, {Code: tea.KeyUp},
+		{Code: 'G', Text: "G"},
+		{Code: 'g', Text: "g"},
+		{Code: tea.KeyEnter},
+		{Code: 'c', Text: "c"},
 	} {
 		m = feed(m, k)
-		_ = m.View()
+		_ = viewText(m)
 	}
 }
 
@@ -151,8 +152,8 @@ func TestEmptyFilterResultRenders(t *testing.T) {
 		{Fields: map[string]string{"host": "web01"}},
 	}})
 
-	m = feed(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("/")})
-	m = feed(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("z")}) // "web01" has no z
+	m = feed(m, keyPress('/', "/"))
+	m = feed(m, keyPress('z', "z")) // "web01" has no z
 
 	if len(m.visible) != 0 {
 		t.Fatalf("filter should match nothing, got %d visible", len(m.visible))
@@ -160,7 +161,7 @@ func TestEmptyFilterResultRenders(t *testing.T) {
 	if m.selected() != nil {
 		t.Error("selected() should be nil when the filter matches nothing")
 	}
-	if out := m.View(); !strings.Contains(out, "0/1") {
+	if out := viewText(m); !strings.Contains(out, "0/1") {
 		t.Errorf("header should show 0/1 (none of one)\n--- got ---\n%s", out)
 	}
 }
@@ -179,7 +180,7 @@ func TestViewTooSmall(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			m := New(config.Default(), nil, theme.Default())
 			m = feed(m, tea.WindowSizeMsg{Width: c.width, Height: c.height})
-			out := m.View()
+			out := viewText(m)
 			// The notice must read intact whenever the line fits; a terminal too
 			// narrow even for that just degrades further, but must never overflow.
 			if c.width >= runewidth.StringWidth("terminal too small") && !strings.Contains(out, "terminal too small") {
@@ -200,7 +201,7 @@ func TestViewTooSmall(t *testing.T) {
 func TestViewTwoPaneAtMinimum(t *testing.T) {
 	m := New(config.Default(), nil, theme.Default())
 	m = feed(m, tea.WindowSizeMsg{Width: minTwoPaneWidth, Height: minTwoPaneHeight})
-	out := m.View()
+	out := viewText(m)
 	if strings.Contains(out, "terminal too small") {
 		t.Errorf("two-pane layout expected at %dx%d, got too-small notice:\n%s", minTwoPaneWidth, minTwoPaneHeight, out)
 	}

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/urfave/cli/v3"
 
 	"github.com/cozybadgerde/peek/internal/config"
@@ -94,7 +94,7 @@ func runRoot(_ context.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	if _, err := tea.NewProgram(ui.New(cfg, providers, thm), tea.WithAltScreen()).Run(); err != nil {
+	if _, err := tea.NewProgram(ui.New(cfg, providers, thm)).Run(); err != nil {
 		return err
 	}
 	return nil

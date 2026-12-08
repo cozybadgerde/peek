@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/cozybadgerde/peek/internal/inventory"
 )
@@ -15,9 +15,9 @@ func TestFilterNarrowsList(t *testing.T) {
 		{Fields: map[string]string{"host": "web01"}},
 		{Fields: map[string]string{"host": "db01"}},
 	}})
-	m = feed(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("/")})
+	m = feed(m, keyPress('/', "/"))
 	for _, r := range "db" {
-		m = feed(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = feed(m, keyPress(r, string(r)))
 	}
 	if len(m.visible) != 1 || m.visible[0].Name != "db01" {
 		t.Fatalf("filter %q should leave only db01, got %d visible", "db", len(m.visible))
@@ -31,7 +31,7 @@ func TestMenuNavigatesHorizontally(t *testing.T) {
 		{Fields: map[string]string{"host": "10.0.0.4", "url": "https://x"}},
 	}})
 
-	m = feed(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("c")})
+	m = feed(m, keyPress('c', "c"))
 	if m.mode != modeMenu {
 		t.Fatal("c should open the connect menu")
 	}
@@ -39,10 +39,10 @@ func TestMenuNavigatesHorizontally(t *testing.T) {
 		t.Fatalf("want >=2 methods to navigate, got %d", len(m.menu))
 	}
 
-	if m = feed(m, tea.KeyMsg{Type: tea.KeyRight}); m.menuCursor != 1 {
+	if m = feed(m, keyPress(tea.KeyRight, "")); m.menuCursor != 1 {
 		t.Errorf("right should advance the cursor to 1, got %d", m.menuCursor)
 	}
-	if m = feed(m, tea.KeyMsg{Type: tea.KeyLeft}); m.menuCursor != 0 {
+	if m = feed(m, keyPress(tea.KeyLeft, "")); m.menuCursor != 0 {
 		t.Errorf("left should move the cursor back to 0, got %d", m.menuCursor)
 	}
 }
@@ -63,22 +63,22 @@ func TestPageNavigation(t *testing.T) {
 		t.Fatalf("page step too small to exercise paging: %d", page)
 	}
 
-	if m = feed(m, tea.KeyMsg{Type: tea.KeyPgDown}); m.cursor != page {
+	if m = feed(m, keyPress(tea.KeyPgDown, "")); m.cursor != page {
 		t.Errorf("PageDown should move one page (%d), cursor = %d", page, m.cursor)
 	}
-	if m = feed(m, tea.KeyMsg{Type: tea.KeyPgUp}); m.cursor != 0 {
+	if m = feed(m, keyPress(tea.KeyPgUp, "")); m.cursor != 0 {
 		t.Errorf("PageUp should return to the top, cursor = %d", m.cursor)
 	}
 
 	half := m.halfPageStep()
-	if m = feed(m, tea.KeyMsg{Type: tea.KeyCtrlD}); m.cursor != half {
+	if m = feed(m, tea.KeyPressMsg{Code: 'd', Mod: tea.ModCtrl}); m.cursor != half {
 		t.Errorf("Ctrl+D should move a half page (%d), cursor = %d", half, m.cursor)
 	}
 }
 
 func TestQuitKey(t *testing.T) {
 	m := sized()
-	_, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("q")})
+	_, cmd := m.Update(keyPress('q', "q"))
 	if cmd == nil {
 		t.Fatal("q should produce a quit command")
 	}
