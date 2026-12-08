@@ -35,6 +35,9 @@ func newRootCommand() *cli.Command {
 		Usage:                 "Cozy peek at your server inventory.",
 		Version:               version.Version,
 		EnableShellCompletion: true,
+		ConfigureShellCompletionCommand: func(command *cli.Command) {
+			command.Hidden = false
+		},
 		Flags: []cli.Flag{
 			&cli.StringFlag{
 				Name:  flagConfig,

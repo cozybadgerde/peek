@@ -7,9 +7,19 @@ import (
 	"testing"
 )
 
-// EnableShellCompletion wires up a (hidden) `completion <shell>` command from
-// cli/v3. This checks the command is reachable and emits a peek-specific bash
-// script through the tree.
+func TestCompletionAppearsInHelp(t *testing.T) {
+	var buf bytes.Buffer
+	cmd := newRootCommand()
+	cmd.Writer = &buf
+
+	if err := cmd.Run(context.Background(), []string{"peek", "--help"}); err != nil {
+		t.Fatalf("run help: %v", err)
+	}
+	if !strings.Contains(buf.String(), "completion") {
+		t.Errorf("help does not list completion:\n%s", buf.String())
+	}
+}
+
 func TestCompletionCommand(t *testing.T) {
 	var buf bytes.Buffer
 	cmd := newRootCommand()
