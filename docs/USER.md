@@ -90,7 +90,7 @@ Peek reads a single TOML file, resolved in this order:
 resolves, and `peek config show` to print the effective config (your file merged
 over the defaults) as TOML.
 
-Two behaviors worth knowing:
+Default and source behavior:
 
 - **No config file** → Peek uses the built-in default, which enables the
   `ssh_config` source reading `~/.ssh/config`. This is why Peek is useful with no

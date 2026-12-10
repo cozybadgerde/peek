@@ -26,14 +26,14 @@ gh issue view <n> --comments    # its comments
 
 ### Closing issues
 
-GitHub auto-closes an issue when a commit or merged PR that lands on the default
-branch carries a closing reference. Use the commit footer for this:
+GitHub auto-closes an issue when a commit or merged pull request that lands on
+the default branch carries a closing reference. Use this commit footer:
 
 ```text
 - resolves: #7
 ```
 
-Once that lands on the default branch, the issue closes on its own. Do not run
+Once it lands on the default branch, the issue closes on its own. Do not run
 `gh issue close` for work resolved this way. For a non-code closure (wontfix,
 duplicate), close manually with a reason and comment:
 
@@ -43,8 +43,8 @@ gh issue close <n> -r "not planned" -c "<reason>"
 
 ### Labels
 
-On GitHub, labels are **repo-scoped** (unlike Codeberg's org-level set), so each
-repo owns its own. List the current labels before tagging:
+On GitHub, labels are repository-scoped, unlike Codeberg's organization-level
+labels. List the current labels before tagging:
 
 ```sh
 gh label list
@@ -65,20 +65,19 @@ gh issue create --title "<title>" --body-file <file> --label enhancement
 gh issue comment <n> --body-file <file>       # add a comment
 ```
 
-Issue templates are inherited from the org-wide defaults in
+Issue templates come from the organization defaults in
 [`cozybadgerde/.github`](https://github.com/cozybadgerde/.github/tree/trunk/.github/ISSUE_TEMPLATE),
-not kept in this repo. For an enhancement, mirror that template: a
-`### Problem or motivation`, `### Proposed solution`, and `### Alternatives
-considered` section. Footer the body with where the idea came from when it helps
-traceability.
+not this repository. For an enhancement, use these sections:
+`### Problem or motivation`, `### Proposed solution`, and
+`### Alternatives considered`. When relevant, state where the idea came from.
 
 ## What peek is
 
-A cozy terminal UI for browsing a server inventory **merged from several data
-sources at once** (your SSH config and a hand-maintained YAML file), with the
-provenance of every field preserved. Hit Enter to connect to the selected host
-via its default method. Bare `peek` launches the TUI; subcommands cover the
-rest (`peek list`, `peek config …`, `peek inventory …`, `peek theme …`).
+A terminal UI for browsing a server inventory merged from several data sources,
+such as your SSH config and a hand-maintained YAML file. Peek preserves the
+provenance of every field. Press Enter to connect to the selected host with its
+default method. Bare `peek` launches the TUI. Subcommands cover listing,
+configuration, inventory, and themes.
 
 ## Architecture / data flow
 
@@ -90,27 +89,28 @@ config ──▶ source.Build ──▶ []Provider ──▶ source.Collect ─�
                                        ui (TUI)             connect (methods)
 ```
 
-- **`config`** loads TOML: `[[sources]]`, `[connections.*]` presets, the
-  `connection_order`, and the `theme`. No file → zero-config `Default()`
-  (reads `~/.ssh/config`).
-- **`source`** turns each `[[sources]]` into a `Provider` (`Name`, `Priority`,
-  `Fetch`). `Build` dispatches on `type`; `Collect` is best-effort — a failing
-  source is skipped and its error surfaced, the rest still land.
-- **`inventory`** merges `Record`s into `Server`s by `CanonicalKey` — the first
-  of `id`, `host`, `ip`, `url` (identity prefers the name, never the connection
-  address). Merge is exact-match only; same machine under two names needs an
-  explicit `id`. Higher source `Priority` wins a field; losers are kept for the
-  `also: …` provenance lines. `Server.Vars()` exposes winning fields as template
-  variables, plus derived `address` (= `ip` else `host`, the connection target)
-  and `name` (the display label).
-- **`connect`** renders the applicable presets for a server into runnable
+- `config` loads TOML: `[[sources]]`, `[connections.*]` presets, the
+  `connection_order`, and the `theme`. With no file, `Default()` reads
+  `~/.ssh/config`.
+- `source` turns each `[[sources]]` into a `Provider` (`Name`, `Priority`,
+  `Fetch`). `Build` dispatches on `type`. `Collect` skips a failing source,
+  surfaces its error, and merges records from the remaining sources.
+- `inventory` merges `Record`s into `Server`s by `CanonicalKey`, the first
+  of `id`, `host`, `ip`, and `url` that is present. Identity uses the name, not
+  the connection address. Merge is exact-match only; the same machine under two
+  names needs an explicit `id`. Higher source `Priority` wins a field conflict;
+  losing values appear in `also: …` provenance lines. `Server.Vars()` exposes
+  winning fields as template variables, plus derived `address` (the connection
+  target: `ip`, or `host` if `ip` is absent) and `name` (the display label).
+- `connect` renders the applicable presets for a server into runnable
   `Method`s (Go `text/template`); `connection_order` first, then the rest. A preset
   applies only when its `when` field is present and the command renders
-  non-empty. A terminal preset is additionally dropped when a shell-bound
-  connection field (`address`/`host`/`ip`/`user`/`port`) holds a value outside the
-  hostname/IP/user charset, so a tainted inventory value can't inject into
-  `sh -c`; `browser` presets are exempt (no shell) and go to the OS opener.
-- **`ui`** is the Bubble Tea two-pane browser; it builds lipgloss styles from a
+  non-empty. Peek drops a terminal preset when a shell-bound connection field
+  (`address`/`host`/`ip`/`user`/`port`) contains characters outside the
+  hostname/IP/user charset. This prevents a tainted inventory value from
+  injecting into `sh -c`. Browser presets are exempt because they do not use a
+  shell and open through the OS.
+- `ui` is the Bubble Tea two-pane browser; it builds lipgloss styles from a
   resolved `theme.Theme`.
 
 ## Package layout
@@ -132,8 +132,7 @@ config ──▶ source.Build ──▶ []Provider ──▶ source.Collect ─�
   all real logic lives in `internal/`. CLI output goes through the
   `fprintf`/`fprintln` helpers (`cmd/peek/output.go`), not bare `fmt.Print`.
 - **Adding a source type:** implement `Provider` and add a case to the
-  `source.Build` switch — nothing else dispatches on type. (Ansible is the next
-  planned one.)
+  `source.Build` switch. Nothing else dispatches on type.
 - **Themes are pure data:** embedded `internal/theme/themes/*.toml`, each a
   UI-element → hex map. Terminal/background detection stays out of the package
   (it happens in `cmd/peek/theme_resolve.go`). `theme.List()` is the single
@@ -150,7 +149,7 @@ config ──▶ source.Build ──▶ []Provider ──▶ source.Collect ─�
 - **Field aliases match peep:** the canonical connection fields are `host`
   (hostname) and `ip`; `hostname`/`ip_address` are accepted as aliases and fold
   to them in `source.canonicalField` (canonical wins on collision). There is no
-  authored `name` field — identity and display both derive from `host`/`ip`/`url`.
+  authored `name` field. Identity and display both derive from `host`/`ip`/`url`.
   The ssh_config source discards the `Host` alias and keys on `HostName` (falling
   back to the alias only when no `HostName` is set).
 

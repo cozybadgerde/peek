@@ -1,14 +1,13 @@
 # Developer guide
 
-This guide covers setting up Peek for development and extending it, most
-commonly by adding a new source type. For installing and using the binary, see the
-[user guide](USER.md).
+This guide covers setting up Peek for development and adding a new source type.
+For installing and using the binary, see the [user guide](USER.md).
 
 ## Before you start
 
-Before you start, please read our
+Before changing Peek, read our
 [contributing guidelines](https://github.com/cozybadgerde/.github/blob/trunk/.github/CONTRIBUTING.md)
-and our
+and
 [code of conduct](https://github.com/cozybadgerde/.github/blob/trunk/.github/CODE_OF_CONDUCT.md).
 
 ## Prerequisites

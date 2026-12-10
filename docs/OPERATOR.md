@@ -21,9 +21,9 @@ The host needs:
 ### Supported platforms
 
 Peek ships prebuilt binaries for Linux and macOS on `amd64` and `arm64`, the
-platforms it is tested on. Other Unix-likes may build from source but are not
-tested or released; Windows is not supported. Support is demand-driven. If you
-need a platform Peek does not ship, open an issue and say so.
+platforms it is tested on. Other Unix-likes may build from source, but Peek
+does not test or release binaries for them. It does not support Windows. If you
+need a platform without a release, open an issue.
 
 ## Install
 
@@ -94,9 +94,9 @@ it never reads a config from the current directory. The resolution order is:
 ```
 
 With no file, Peek falls back to the built-in default (the `ssh_config` source),
-so a fresh install is immediately useful. To set a host default for a shared
-machine, drop a `~/.config/peek/config.toml` into the skeleton profile, or
-document a `--config` path your users can opt into. See the
+so a fresh install is immediately useful. To set a host default for shared
+machines, install `~/.config/peek/config.toml` in the shared profile or document
+a `--config` path users can select. See the
 [user guide](USER.md#configuration) for the full field, source, connection, and
 theme reference.
 
